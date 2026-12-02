@@ -11,6 +11,10 @@
   --accent:      oklch(0.70 0.062 150);
   --accent-soft: oklch(0.90 0.045 148);
   --on-primary:  oklch(0.985 0.012 145);
+  /* warm-up sets: a warm amber so they never read as working sets */
+  --warm:        oklch(0.72 0.13 64);
+  --warm-deep:   oklch(0.50 0.11 52);
+  --warm-soft:   oklch(0.95 0.045 78);
   --danger:      oklch(0.53 0.13 28);
   --danger-soft: oklch(0.93 0.04 30);
 

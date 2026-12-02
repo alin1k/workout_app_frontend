@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../lib/api.js';
+import { computeWarmups } from '../lib/warmup.js';
 
 const AppContext = createContext(null);
 
@@ -271,7 +272,9 @@ export function AppProvider({ children }) {
   // Optimistic: drop a temp-id exercise into currentWorkout immediately,
   // close the sheet, then POST. On success swap the temp entry for the
   // server response and patch list counts. On failure roll back + alert.
-  const addExercise = async (_workoutId, type) => {
+  // `warmup` ({ count, goalWeight }) is optional: the server builds the
+  // warm-up sets; the optimistic entry shows a local preview of them.
+  const addExercise = async (_workoutId, type, warmup = null) => {
     const w = currentWorkout;
     if (!w) {
       flash('No active workout', 'alert');
@@ -293,6 +296,12 @@ export function AppProvider({ children }) {
             exercise_type: type,
             order: cw.exercises.length + 1,
             sets: [],
+            warmup: warmup
+              ? {
+                  goal_weight: warmup.goalWeight,
+                  sets: computeWarmups(warmup.count, warmup.goalWeight),
+                }
+              : null,
           },
         ],
       };
@@ -302,7 +311,12 @@ export function AppProvider({ children }) {
 
     const { data: created, error } = await api.post(
       `/workouts/${wId}/exercises`,
-      { exercise_type_id: type.id }
+      warmup
+        ? {
+            exercise_type_id: type.id,
+            warmup: { count: warmup.count, goal_weight: warmup.goalWeight },
+          }
+        : { exercise_type_id: type.id }
     );
 
     if (error) {
@@ -480,6 +494,35 @@ export function AppProvider({ children }) {
       ...entry,
       ...shallowFromTree(updated),
     }));
+    return { error: null };
+  };
+
+  // DELETE /exercises/<id>/warmup. Optimistic; restores on non-404 error.
+  // Not offered for temp-id exercises (the card hides the button until the
+  // exercise is saved), since their warm-ups are still being created.
+  const removeWarmup = async (exId) => {
+    const w = currentWorkout;
+    if (!w || exId < 0) return { error: null };
+    const wId = w.id;
+    const snapshot = w.exercises.find((e) => e.id === exId)?.warmup;
+    if (!snapshot) return { error: null };
+
+    const patchWarmup = (value) =>
+      setCurrentWorkout((cw) => {
+        if (!cw || cw.id !== wId) return cw;
+        return {
+          ...cw,
+          exercises: cw.exercises.map((e) => (e.id === exId ? { ...e, warmup: value } : e)),
+        };
+      });
+
+    patchWarmup(null);
+    const { error } = await api.del(`/exercises/${exId}/warmup`);
+    if (error && error.status !== 404) {
+      patchWarmup(snapshot);
+      flash('Could not remove warm-ups', 'alert');
+      return { error };
+    }
     return { error: null };
   };
 
@@ -680,7 +723,9 @@ export function AppProvider({ children }) {
   // On 409 ConflictError, refetches the catalog so the NewTypeForm's reactive
   // dup check picks up the existing type and surfaces the "use existing"
   // affordance with a real reference.
-  const createType = async (workoutId, data) => {
+  // `warmup` is forwarded to addExercise; pass `{ add: false }` to only create
+  // the catalog entry (the caller adds it to the workout itself).
+  const createType = async (workoutId, data, { add = true, warmup = null } = {}) => {
     const { data: created, error } = await api.post('/exercise-types', data);
     if (error) {
       if (error.status === 409) {
@@ -706,7 +751,7 @@ export function AppProvider({ children }) {
             )
       );
     }
-    addExercise(workoutId, created);
+    if (add) addExercise(workoutId, created, warmup);
     return { type: created };
   };
 
@@ -797,6 +842,7 @@ export function AppProvider({ children }) {
     addSet,
     removeSet,
     updateSet,
+    removeWarmup,
     createType,
     askDeleteWorkout,
     askRemoveExercise,

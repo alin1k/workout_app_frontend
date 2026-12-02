@@ -5,6 +5,7 @@ import Button from '../components/Button.jsx';
 import IconButton from '../components/IconButton.jsx';
 import MuscleBadge from '../components/MuscleBadge.jsx';
 import Stepper from '../components/Stepper.jsx';
+import WarmupLog from '../components/WarmupLog.jsx';
 
 function ExerciseCard({
   exercise,
@@ -19,12 +20,16 @@ function ExerciseCard({
   onMove,
   onRemove,
   onInfo,
+  onRemoveWarmup,
 }) {
   const sets = exercise.sets;
   const last = sets[sets.length - 1];
 
   const [reps, setReps] = useState(last ? last.reps : 8);
-  const [weight, setWeight] = useState(last ? last.weight : null);
+  const warmup = exercise.warmup;
+  const warmupSets = warmup?.sets || [];
+  // With no sets yet, start the composer at the warm-up's working-set goal.
+  const [weight, setWeight] = useState(last ? last.weight : (warmup?.goal_weight ?? null));
   const [editId, setEditId] = useState(null);
   const [eReps, setEReps] = useState(0);
   const [eWeight, setEWeight] = useState(null);
@@ -153,9 +158,24 @@ function ExerciseCard({
         </div>
       </div>
 
+      {/* warm-up sets (read-only) */}
+      {warmupSets.length > 0 && (
+        <div style={{ padding: '2px 14px 10px' }}>
+          <WarmupLog
+            sets={warmupSets}
+            goalWeight={warmup.goal_weight}
+            // Hidden until the exercise is saved (its warm-ups are still being created).
+            onRemove={exercise.id > 0 ? onRemoveWarmup : undefined}
+          />
+        </div>
+      )}
+
       {/* sets */}
       {sets.length > 0 && (
         <div style={{ padding: '2px 14px 10px' }}>
+          {warmupSets.length > 0 && (
+            <div className="warmup-divider" style={{ marginTop: 0 }}>Working sets</div>
+          )}
           <div className="set-log">
             <div className="set-log-row set-log-head">
               <span>Set</span>

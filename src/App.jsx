@@ -67,6 +67,7 @@ function GlobalOverlays() {
       )}
       {sheet?.kind === 'addExercise' && (
         <ExercisePicker
+          workoutId={sheet.workoutId}
           types={types}
           muscleGroups={muscleGroups}
           typesStatus={typesStatus}
@@ -76,8 +77,8 @@ function GlobalOverlays() {
           fetchTypes={fetchTypes}
           loadMoreTypes={loadMoreTypes}
           searchTypes={searchTypes}
-          onPick={(type) => addExercise(sheet.workoutId, type)}
-          onCreateType={(data) => createType(sheet.workoutId, data)}
+          onPick={(type, warmup) => addExercise(sheet.workoutId, type, warmup)}
+          onCreateType={(data) => createType(sheet.workoutId, data, { add: false })}
           onClose={closeSheet}
         />
       )}

@@ -514,3 +514,79 @@ h1, h2, h3, .display { font-family: var(--font-display); margin: 0; letter-spaci
 .search-row:focus-within { border-color: var(--primary); box-shadow: 0 0 0 4px color-mix(in oklch, var(--primary) 16%, transparent); }
 .search-row .input { border: none; padding: 12px 0; background: transparent; box-shadow: none; }
 .search-row .input:focus { box-shadow: none; }
+
+/* ---- Warm-up sets ----
+   Amber, dashed and read-only so they never get mistaken for working sets. */
+.warmup-log {
+  border: 1.5px dashed color-mix(in oklch, var(--warm) 70%, transparent);
+  border-radius: 12px; overflow: hidden;
+  background: var(--warm-soft);
+}
+.warmup-head {
+  display: flex; align-items: center; gap: 7px;
+  padding: 7px 6px 7px 11px;
+  font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--warm-deep);
+  border-bottom: 1px dashed color-mix(in oklch, var(--warm) 45%, transparent);
+}
+.warmup-head .grow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.warmup-goal { font-size: 11px; font-weight: 700; letter-spacing: 0.02em; text-transform: none; color: var(--warm-deep); opacity: 0.85; white-space: nowrap; }
+.warmup-row {
+  display: grid; grid-template-columns: 30px 1fr 1.15fr auto; align-items: center; gap: 10px;
+  padding: 7px 11px;
+}
+.warmup-row + .warmup-row { border-top: 1px solid color-mix(in oklch, var(--warm) 18%, transparent); }
+.warmup-no {
+  width: 26px; height: 26px; border-radius: 8px;
+  background: var(--surface); color: var(--warm-deep);
+  border: 1px solid color-mix(in oklch, var(--warm) 55%, transparent);
+  font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+}
+.warmup-val { font-family: var(--font-display); font-weight: 700; font-size: 15.5px; font-variant-numeric: tabular-nums; color: var(--text); }
+.warmup-pct {
+  font-size: 11px; font-weight: 800; color: var(--warm-deep); font-variant-numeric: tabular-nums;
+  background: color-mix(in oklch, var(--warm) 18%, var(--surface)); border-radius: 999px; padding: 2px 8px;
+}
+.warmup-divider {
+  display: flex; align-items: center; gap: 8px; margin: 10px 2px 8px;
+  font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
+}
+.warmup-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* warm-up setup flow (inside the add-exercise sheet) */
+.warmup-choice {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  text-align: left; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px; cursor: pointer;
+  font-family: var(--font-body); color: var(--text);
+  transition: border-color .12s ease, background .12s ease, transform .1s ease;
+}
+.warmup-choice:hover { border-color: var(--warm); background: var(--warm-soft); }
+.warmup-choice:active { transform: scale(0.99); }
+.warmup-choice-ico {
+  width: 40px; height: 40px; border-radius: 12px; flex: 0 0 auto;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--warm-soft); color: var(--warm-deep);
+}
+.warmup-choice-ico.is-plain { background: var(--surface-alt); color: var(--text-muted); }
+.warmup-choice-title { font-family: var(--font-display); font-weight: 800; font-size: 16px; line-height: 1.2; }
+.warmup-choice-sub { font-size: 12.5px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+.warmup-count {
+  width: 40px; height: 40px; border-radius: 12px; flex: 0 0 auto;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--warm-soft); color: var(--warm-deep);
+  font-family: var(--font-display); font-weight: 800; font-size: 19px;
+}
+.warmup-steps { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 5px; }
+.warmup-step-chip {
+  font-size: 11px; font-weight: 700; color: var(--warm-deep); white-space: nowrap;
+  background: var(--warm-soft); border-radius: 999px; padding: 2px 8px;
+}
+.warmup-back {
+  display: inline-flex; align-items: center; gap: 4px; align-self: flex-start;
+  background: none; border: none; padding: 2px 0; cursor: pointer;
+  font-family: var(--font-body); font-size: 13.5px; font-weight: 700; color: var(--primary-deep);
+}
+.warmup-back:disabled { opacity: 0.5; cursor: not-allowed; }
+.warmup-log.is-compact .warmup-row { padding: 5px 11px; }
+.warmup-log.is-compact .warmup-val { font-size: 14.5px; }

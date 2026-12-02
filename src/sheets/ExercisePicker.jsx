@@ -4,10 +4,12 @@ import Button from '../components/Button.jsx';
 import Sheet from '../components/Sheet.jsx';
 import MuscleBadge from '../components/MuscleBadge.jsx';
 import NewTypeForm from './NewTypeForm.jsx';
+import WarmupSetup from './WarmupSetup.jsx';
 
 const SEARCH_DEBOUNCE_MS = 300;
 
 function ExercisePicker({
+  workoutId,
   types,
   muscleGroups,
   typesStatus,
@@ -24,6 +26,13 @@ function ExercisePicker({
   const [q, setQ] = useState('');
   const [group, setGroup] = useState(null);
   const [creating, setCreating] = useState(false);
+  // The movement chosen from the catalog; while set, the sheet shows the
+  // warm-up setup instead of the list (search state is kept for going back).
+  const [picked, setPicked] = useState(null);
+  const choose = (t) => {
+    setCreating(false);
+    setPicked(t);
+  };
 
   // Server-side search results, owned by the picker. The cached catalog
   // pages (`types`) keep serving the default no-filter view.
@@ -113,21 +122,33 @@ function ExercisePicker({
 
   return (
     <Sheet
-      title={creating ? 'New movement' : 'Add exercise'}
-      subtitle={creating ? 'Add to the catalog' : 'Pick from the catalog'}
+      title={picked ? 'Warm-up' : creating ? 'New movement' : 'Add exercise'}
+      subtitle={
+        picked ? 'Add exercise' : creating ? 'Add to the catalog' : 'Pick from the catalog'
+      }
       onClose={onClose}
     >
-      {creating ? (
+      {picked ? (
+        <WarmupSetup
+          key={picked.id}
+          type={picked}
+          workoutId={workoutId}
+          onBack={() => setPicked(null)}
+          onConfirm={(warmup) => onPick(picked, warmup)}
+        />
+      ) : creating ? (
         <NewTypeForm
           presetName={q.trim()}
           existsName={existsName}
           onCancel={() => setCreating(false)}
           onCreate={async (data, existing) => {
             if (existing) {
-              onPick(existing);
+              choose(existing);
               return;
             }
-            return await onCreateType(data);
+            const result = await onCreateType(data);
+            if (result?.type) choose(result.type);
+            return result;
           }}
         />
       ) : (
@@ -222,7 +243,7 @@ function ExercisePicker({
           ) : (
             <div className="col gap8">
               {shown.map((t) => (
-                <button key={t.id} className="pick" onClick={() => onPick(t)}>
+                <button key={t.id} className="pick" onClick={() => choose(t)}>
                   <span style={{ color: 'var(--accent)', flex: '0 0 auto' }}>
                     <Icon name="dumbbell" size={18} />
                   </span>

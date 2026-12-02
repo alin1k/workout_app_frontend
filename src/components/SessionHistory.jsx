@@ -1,6 +1,7 @@
 import { fmtRelative } from '../lib/format.js';
 import Button from './Button.jsx';
 import Icon from './Icon.jsx';
+import WarmupLog from './WarmupLog.jsx';
 
 const fmtNum = (v) => v.toLocaleString();
 
@@ -21,6 +22,17 @@ function SessionCard({ session, label }) {
         </div>
         <span className="sess-when">{fmtRelative(session.date)}</span>
       </div>
+
+      {session.warmup && (
+        <>
+          <WarmupLog
+            sets={session.warmup.sets}
+            goalWeight={session.warmup.goal_weight}
+            compact
+          />
+          <div className="warmup-divider">Working sets</div>
+        </>
+      )}
 
       <div className="set-log set-log-static">
         <div className="set-log-row set-log-head">

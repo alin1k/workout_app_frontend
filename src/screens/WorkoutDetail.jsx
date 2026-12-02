@@ -27,6 +27,7 @@ function WorkoutDetail() {
     moveExercise,
     askDeleteWorkout,
     askRemoveExercise,
+    removeWarmup,
   } = useApp();
 
   const [activeEx, setActiveEx] = useState(null);
@@ -201,6 +202,7 @@ function WorkoutDetail() {
                       type={ex.exercise_type}
                       index={i}
                       total={workout.exercises.length}
+                      onRemoveWarmup={() => removeWarmup(ex.id)}
                       active={activeEx === ex.id}
                       onActivate={() => setActiveEx(ex.id)}
                       onAddSet={(s) => {
