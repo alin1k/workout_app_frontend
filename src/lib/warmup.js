@@ -23,9 +23,9 @@ export const WARMUP_SCHEMES = {
 
 export const WARMUP_COUNTS = [1, 2, 3, 4];
 
-// Plates go up in 2.5 kg steps; halves round up, same as the server.
-const ROUND_TO = 2.5;
-const roundWeight = (w) => Math.floor(w / ROUND_TO + 0.5) * ROUND_TO;
+// The exact weight to 2 decimals, as a reference: the user picks the closest
+// load they have. Halves round up, same as the server.
+const roundWeight = (w) => Math.floor(w * 100 + 0.5) / 100;
 
 export const repsLabel = (s) =>
   s.reps_min === s.reps_max ? String(s.reps_min) : `${s.reps_min}-${s.reps_max}`;
