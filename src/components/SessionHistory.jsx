@@ -1,4 +1,4 @@
-import { fmtRelative } from '../lib/format.js';
+import { fmtRelative, fmtRir } from '../lib/format.js';
 import Button from './Button.jsx';
 import Icon from './Icon.jsx';
 import WarmupLog from './WarmupLog.jsx';
@@ -55,6 +55,7 @@ function SessionCard({ session, label }) {
               ) : (
                 <span className="set-unit">Bodyweight</span>
               )}
+              {s.rir != null && <span className="set-rir"> · {fmtRir(s.rir)}</span>}
             </span>
           </div>
         ))}

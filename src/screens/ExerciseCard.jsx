@@ -4,8 +4,10 @@ import Icon from '../components/Icon.jsx';
 import Button from '../components/Button.jsx';
 import IconButton from '../components/IconButton.jsx';
 import MuscleBadge from '../components/MuscleBadge.jsx';
+import RirPicker from '../components/RirPicker.jsx';
 import Stepper from '../components/Stepper.jsx';
 import WarmupLog from '../components/WarmupLog.jsx';
+import { fmtRir } from '../lib/format.js';
 
 function ExerciseCard({
   exercise,
@@ -30,9 +32,12 @@ function ExerciseCard({
   const warmupSets = warmup?.sets || [];
   // With no sets yet, start the composer at the warm-up's working-set goal.
   const [weight, setWeight] = useState(last ? last.weight : (warmup?.goal_weight ?? null));
+  // RIR is per-set effort, so the composer starts empty and clears after each add.
+  const [rir, setRir] = useState(null);
   const [editId, setEditId] = useState(null);
   const [eReps, setEReps] = useState(0);
   const [eWeight, setEWeight] = useState(null);
+  const [eRir, setERir] = useState(null);
   const [editErrors, setEditErrors] = useState({});
 
   // keep composer prefilled with the latest set's values
@@ -45,16 +50,20 @@ function ExerciseCard({
   }, [sets.length]);
 
   const repeat = () => {
-    if (last) onAddSet({ reps: last.reps, weight: last.weight });
+    if (last) onAddSet({ reps: last.reps, weight: last.weight, rir: last.rir ?? null });
   };
   const add = () => {
-    if (reps && reps >= 1) onAddSet({ reps, weight });
+    if (reps && reps >= 1) {
+      onAddSet({ reps, weight, rir });
+      setRir(null);
+    }
   };
 
   const startEdit = (s) => {
     setEditId(s.id);
     setEReps(s.reps);
     setEWeight(s.weight);
+    setERir(s.rir ?? null);
     setEditErrors({});
   };
   const cancelEdit = () => {
@@ -67,7 +76,7 @@ function ExerciseCard({
       return;
     }
     setEditErrors({});
-    const result = await onUpdateSet(editId, { reps: eReps, weight: eWeight });
+    const result = await onUpdateSet(editId, { reps: eReps, weight: eWeight, rir: eRir });
     if (result?.error?.field) {
       // Keep the edit row open and surface the field error inline.
       setEditErrors({ [result.error.field]: result.error.message });
@@ -216,6 +225,12 @@ function ExerciseCard({
                       )}
                     </div>
                   </div>
+                  <RirPicker value={eRir} onChange={setERir} />
+                  {editErrors.rir && (
+                    <div className="err" style={{ fontSize: 11 }}>
+                      <Icon name="alert" size={12} /> {editErrors.rir}
+                    </div>
+                  )}
                   <div className="row gap8">
                     <Button variant="soft" className="btn-block" onClick={cancelEdit}>
                       <Icon name="x" size={17} /> Cancel
@@ -240,6 +255,7 @@ function ExerciseCard({
                     ) : (
                       <span className="set-unit">Bodyweight</span>
                     )}
+                    {s.rir != null && <span className="set-rir">· {fmtRir(s.rir)}</span>}
                   </button>
                   <IconButton
                     name="trash"
@@ -273,6 +289,7 @@ function ExerciseCard({
             >
               <Icon name="repeat" size={18} /> Repeat last set · {last.reps}
               {last.weight != null ? ' × ' + last.weight + ' kg' : ' reps'}
+              {last.rir != null ? ' · ' + fmtRir(last.rir) : ''}
             </Button>
           )}
           <div className="row gap10" style={{ alignItems: 'flex-end', marginBottom: 10 }}>
@@ -291,6 +308,9 @@ function ExerciseCard({
                 placeholder="BW"
               />
             </div>
+          </div>
+          <div style={{ marginBottom: 12 }}>
+            <RirPicker value={rir} onChange={setRir} />
           </div>
           <Button variant={last ? 'soft' : 'primary'} className="btn-block" onClick={add}>
             <Icon name="plus" size={18} /> {last ? 'Add another set' : 'Add set'}

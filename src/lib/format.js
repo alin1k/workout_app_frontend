@@ -1,3 +1,5 @@
+import { RIR_OPTIONS } from './constants.js';
+
 export function fmtDay(iso) {
   if (!iso) return '';
   const d = new Date(iso);
@@ -29,4 +31,11 @@ export function toLocalInput(iso) {
   const off = d.getTimezoneOffset();
   const local = new Date(d.getTime() - off * 60000);
   return local.toISOString().slice(0, 16);
+}
+
+// "RIR 1", "RIR 2+", or '' when the set has no RIR recorded.
+export function fmtRir(rir) {
+  if (rir == null) return '';
+  const option = RIR_OPTIONS.find((o) => o.value === rir);
+  return option ? 'RIR ' + option.label : '';
 }

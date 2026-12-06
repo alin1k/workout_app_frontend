@@ -551,6 +551,7 @@ export function AppProvider({ children }) {
       set_number: setNumber,
       reps: set.reps,
       weight: set.weight ?? null,
+      rir: set.rir ?? null,
     };
 
     setCurrentWorkout((cw) => {
@@ -574,6 +575,7 @@ export function AppProvider({ children }) {
     // out-of-spec; for PATCH it's documented as "clears it".
     const body = { reps: set.reps };
     if (set.weight != null) body.weight = set.weight;
+    if (set.rir != null) body.rir = set.rir;
     const { data: created, error } = await api.post(
       `/exercises/${exId}/sets`,
       body
