@@ -526,6 +526,41 @@ export function AppProvider({ children }) {
     return { error: null };
   };
 
+  // PUT /exercises/<id>/warmup with a new count and/or goal (or a first
+  // warm-up for an exercise added without one). The server rebuilds the whole list; locally we show the preview straight away and
+  // swap in the server's sets on success, restoring the old ones on failure.
+  const updateWarmup = async (exId, { count, goalWeight }) => {
+    const w = currentWorkout;
+    if (!w || exId < 0) return { error: null };
+    const wId = w.id;
+    const snapshot = w.exercises.find((e) => e.id === exId)?.warmup ?? null;
+
+    const patchWarmup = (value) =>
+      setCurrentWorkout((cw) => {
+        if (!cw || cw.id !== wId) return cw;
+        return {
+          ...cw,
+          exercises: cw.exercises.map((e) => (e.id === exId ? { ...e, warmup: value } : e)),
+        };
+      });
+
+    patchWarmup({ goal_weight: goalWeight, sets: computeWarmups(count, goalWeight) });
+    setSheet(null);
+
+    const { data, error } = await api.put(`/exercises/${exId}/warmup`, {
+      count,
+      goal_weight: goalWeight,
+    });
+    if (error) {
+      patchWarmup(snapshot);
+      flash(error.message || 'Could not update warm-ups', 'alert');
+      return { error };
+    }
+    patchWarmup(data?.warmup ?? null);
+    flash(snapshot ? 'Warm-up updated' : 'Warm-up added', 'check');
+    return { error: null };
+  };
+
   // ---------- set mutations (optimistic) ----------
   // POST /exercises/<id>/sets. Inserts a temp-id set locally first,
   // bumps the list set_count, then fires the POST. Swaps the temp entry
@@ -845,6 +880,7 @@ export function AppProvider({ children }) {
     removeSet,
     updateSet,
     removeWarmup,
+    updateWarmup,
     createType,
     askDeleteWorkout,
     askRemoveExercise,

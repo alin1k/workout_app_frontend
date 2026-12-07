@@ -4,11 +4,12 @@ import { repsLabel } from '../lib/warmup.js';
 
 const fmtKg = (v) => v.toLocaleString();
 
-// Read-only list of warm-up sets (amber, dashed). Rep ranges are fixed
-// guidance from the warm-up scheme, so nothing here is editable.
-// `onRemove`, when given, shows a button to drop the warm-ups. `compact`
-// tightens it for the past-session cards in the info sheet.
-function WarmupLog({ sets, goalWeight, onRemove, compact }) {
+// List of warm-up sets (amber, dashed). Rows aren't edited one by one: rep
+// ranges are fixed guidance from the warm-up scheme, and weights follow the goal.
+// `onEdit`, when given, shows a button to change the count or goal;
+// `onRemove` one to drop the warm-ups. `compact` tightens it for the
+// past-session cards in the info sheet.
+function WarmupLog({ sets, goalWeight, onEdit, onRemove, compact }) {
   if (!sets.length) return null;
   return (
     <div className={'warmup-log' + (compact ? ' is-compact' : '')} aria-label="Warm-up sets">
@@ -17,6 +18,15 @@ function WarmupLog({ sets, goalWeight, onRemove, compact }) {
         <span className="grow">Warm-up</span>
         {goalWeight != null && (
           <span className="warmup-goal">Goal {fmtKg(goalWeight)} kg</span>
+        )}
+        {onEdit && (
+          <IconButton
+            name="pencil"
+            size={14}
+            label="Edit warm-up sets"
+            onClick={onEdit}
+            style={{ width: 28, height: 28, color: 'var(--warm-deep)' }}
+          />
         )}
         {onRemove && (
           <IconButton

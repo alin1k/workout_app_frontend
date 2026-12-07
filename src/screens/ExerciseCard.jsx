@@ -23,6 +23,7 @@ function ExerciseCard({
   onRemove,
   onInfo,
   onRemoveWarmup,
+  onEditWarmup,
 }) {
   const sets = exercise.sets;
   const last = sets[sets.length - 1];
@@ -39,6 +40,12 @@ function ExerciseCard({
   const [eWeight, setEWeight] = useState(null);
   const [eRir, setERir] = useState(null);
   const [editErrors, setEditErrors] = useState({});
+
+  // Until a set is logged, follow the warm-up goal when it's edited.
+  useEffect(() => {
+    if (!last && warmup?.goal_weight != null) setWeight(warmup.goal_weight);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [warmup?.goal_weight]);
 
   // keep composer prefilled with the latest set's values
   useEffect(() => {
@@ -167,15 +174,25 @@ function ExerciseCard({
         </div>
       </div>
 
-      {/* warm-up sets (read-only) */}
+      {/* warm-up sets (edited as a whole: count + goal) */}
       {warmupSets.length > 0 && (
         <div style={{ padding: '2px 14px 10px' }}>
           <WarmupLog
             sets={warmupSets}
             goalWeight={warmup.goal_weight}
             // Hidden until the exercise is saved (its warm-ups are still being created).
+            onEdit={exercise.id > 0 ? onEditWarmup : undefined}
             onRemove={exercise.id > 0 ? onRemoveWarmup : undefined}
           />
+        </div>
+      )}
+
+      {/* no warm-up yet: small way to add one (once the exercise is saved) */}
+      {warmupSets.length === 0 && exercise.id > 0 && (
+        <div style={{ padding: '0 14px 10px' }}>
+          <button className="warmup-add" onClick={onEditWarmup}>
+            <Icon name="flame" size={14} /> Add warm-up
+          </button>
         </div>
       )}
 

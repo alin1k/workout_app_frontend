@@ -16,6 +16,7 @@ import AdminArea from './screens/AdminArea.jsx';
 import WorkoutForm from './sheets/WorkoutForm.jsx';
 import ExercisePicker from './sheets/ExercisePicker.jsx';
 import ExerciseInfoSheet from './sheets/ExerciseInfoSheet.jsx';
+import WarmupEditSheet from './sheets/WarmupEditSheet.jsx';
 import EditProfileSheet from './sheets/EditProfileSheet.jsx';
 
 function GlobalOverlays() {
@@ -39,11 +40,18 @@ function GlobalOverlays() {
     saveWorkout,
     addExercise,
     createType,
+    currentWorkout,
+    updateWarmup,
   } = useApp();
   const navigate = useNavigate();
 
   const editingWorkout =
     sheet?.kind === 'editWorkout' ? workouts.find((w) => w.id === sheet.workoutId) : null;
+
+  const warmupExercise =
+    sheet?.kind === 'editWarmup' && currentWorkout?.id === sheet.workoutId
+      ? currentWorkout.exercises.find((e) => e.id === sheet.exerciseId)
+      : null;
 
   return (
     <>
@@ -87,6 +95,15 @@ function GlobalOverlays() {
         <ExerciseInfoSheet
           type={sheet.type}
           currentWorkoutId={sheet.workoutId}
+          onClose={closeSheet}
+        />
+      )}
+
+      {sheet?.kind === 'editWarmup' && warmupExercise && (
+        <WarmupEditSheet
+          exercise={warmupExercise}
+          workoutId={sheet.workoutId}
+          onSave={(warmup) => updateWarmup(warmupExercise.id, warmup)}
           onClose={closeSheet}
         />
       )}

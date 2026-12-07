@@ -142,7 +142,7 @@ function WarmupSetup({ type, workoutId, onConfirm, onBack }) {
           placeholder="e.g. 100"
         />
         <span className="muted" style={{ fontSize: 12, fontWeight: 600 }}>
-          Warm-up weights are worked out from this and rounded to 2.5 kg.
+          Warm-up weights are worked out from this.
         </span>
       </div>
 

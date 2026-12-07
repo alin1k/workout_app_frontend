@@ -203,6 +203,9 @@ function WorkoutDetail() {
                       index={i}
                       total={workout.exercises.length}
                       onRemoveWarmup={() => removeWarmup(ex.id)}
+                      onEditWarmup={() =>
+                        openSheet({ kind: 'editWarmup', workoutId: workout.id, exerciseId: ex.id })
+                      }
                       active={activeEx === ex.id}
                       onActivate={() => setActiveEx(ex.id)}
                       onAddSet={(s) => {
