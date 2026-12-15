@@ -3,6 +3,7 @@ import { useApp } from '../context/AppContext.jsx';
 import { fmtRelative } from '../lib/format.js';
 import Icon from '../components/Icon.jsx';
 import Button from '../components/Button.jsx';
+import WrappedBanner from '../components/WrappedBanner.jsx';
 
 function WorkoutsList() {
   const {
@@ -116,6 +117,7 @@ function WorkoutsList() {
             </div>
           ) : (
             <>
+              <WrappedBanner />
               <div className="row between" style={{ marginBottom: 14 }}>
                 <div className="display-xl">Your&nbsp;workouts</div>
                 <span className="chip chip-outline">

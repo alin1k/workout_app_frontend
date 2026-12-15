@@ -13,6 +13,7 @@ import WorkoutDetail from './screens/WorkoutDetail.jsx';
 import Account from './screens/Account.jsx';
 import ResetPassword from './screens/ResetPassword.jsx';
 import AdminArea from './screens/AdminArea.jsx';
+import Wrapped from './screens/Wrapped.jsx';
 import WorkoutForm from './sheets/WorkoutForm.jsx';
 import ExercisePicker from './sheets/ExercisePicker.jsx';
 import ExerciseInfoSheet from './sheets/ExerciseInfoSheet.jsx';
@@ -127,6 +128,7 @@ function ProtectedShell() {
         <Route path="/workouts/:id" element={<WorkoutDetail />} />
         <Route path="/account" element={<Account />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/wrapped" element={<Wrapped />} />
         {/* Mirrors the RequireAuth + shell shape one level up. Must live
             inside ProtectedShell: the admin screens use useApp() for flash
             and openConfirm, and rely on GlobalOverlays to render them. */}

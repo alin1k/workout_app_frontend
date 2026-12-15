@@ -7,6 +7,7 @@ import Icon from '../components/Icon.jsx';
 import IconButton from '../components/IconButton.jsx';
 import UserAvatar from '../components/UserAvatar.jsx';
 import ActivityGrid from '../components/ActivityGrid.jsx';
+import { useWrapped, wrappedSeasonYear } from '../lib/wrapped.js';
 
 function Header() {
   return (
@@ -30,6 +31,10 @@ function Account() {
   const { user, logout } = useAuth();
   const { openSheet } = useApp();
   const navigate = useNavigate();
+
+  const wrappedYear = wrappedSeasonYear();
+  const wrapped = useWrapped(wrappedYear);
+  const showWrapped = wrapped.status === 'ready' && wrapped.data?.eligible;
 
   const [activityStatus, setActivityStatus] = useState('loading'); // loading | error | ready
   const [sessions, setSessions] = useState([]);
@@ -82,6 +87,17 @@ function Account() {
               </div>
             )}
             {activityStatus === 'ready' && <ActivityGrid sessions={sessions} />}
+
+            {showWrapped && (
+              <div className="card acct-list fade-in">
+                <button className="acct-row acct-row-wrapped" onClick={() => navigate('/wrapped')}>
+                  <span className="acct-row-emoji" aria-hidden="true">🎁</span>
+                  <span className="grow">Your {wrappedYear} Wrapped</span>
+                  <span className="acct-row-new">New</span>
+                  <Icon name="chevronRight" size={18} className="acct-row-go" />
+                </button>
+              </div>
+            )}
 
             <div className="card acct-list">
               {user?.is_admin && (
