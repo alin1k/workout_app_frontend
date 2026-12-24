@@ -1,14 +1,16 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { api } from '../lib/api.js';
 import { useApp } from '../context/AppContext.jsx';
+import { useFetch } from '../lib/useFetch.js';
 import { fmtRelative } from '../lib/format.js';
 import { LIFT_STATUS, describeAttention, describeWin, fmtSet } from '../lib/progress.js';
 import Icon from '../components/Icon.jsx';
-import Button from '../components/Button.jsx';
 import MuscleBalance from '../components/MuscleBalance.jsx';
 import Sparkline from '../components/Sparkline.jsx';
 
-const LIFTS_SHOWN = 6;
+const LIFTS_PAGE_SIZE = 6;
+const liftsUrl = (offset) =>
+  `/dashboard/progress/lifts?limit=${LIFTS_PAGE_SIZE}&offset=${offset}`;
 
 function Header() {
   return (
@@ -28,28 +30,45 @@ function Header() {
   );
 }
 
-function Section({ title, hint, children }) {
+// One block of the screen. Each loads on its own, so a slow or failed one doesn't
+// hold up the rest: `query` (from useFetch) picks the skeleton, retry or content.
+function Section({ title, hint, query, minHeight, children }) {
+  let body;
+  if (query.status === 'loading') {
+    body = <div className="card skeleton" style={{ minHeight }} aria-busy="true" />;
+  } else if (query.status === 'error') {
+    body = (
+      <div className="card pg-error">
+        <span className="muted">Couldn’t load this part.</span>
+        <button className="btn btn-soft" onClick={query.reload}>
+          <Icon name="repeat" size={16} /> Retry
+        </button>
+      </div>
+    );
+  } else {
+    body = <div className="fade-in">{children}</div>;
+  }
+
   return (
     <section className="pg-section">
       <div className="pg-section-head">
         <h2 className="label">{title}</h2>
         {hint && <span className="pg-section-hint">{hint}</span>}
       </div>
-      {children}
+      {body}
     </section>
   );
 }
 
-function Attention({ items, lifts, onOpen }) {
+function Attention({ items, hasTrends, onOpen }) {
   if (items.length === 0) {
-    const judged = lifts.some((l) => l.status !== 'new');
     return (
       <div className="card pg-clear">
         <span className="pg-ico is-good"><Icon name="check" size={18} stroke={2.6} /></span>
         <div className="grow">
-          <div className="pg-title">{judged ? 'Nothing needs fixing' : 'Good start'}</div>
+          <div className="pg-title">{hasTrends ? 'Nothing needs fixing' : 'Good start'}</div>
           <div className="pg-text">
-            {judged
+            {hasTrends
               ? 'No stalled lifts and no muscle group left behind. Keep going.'
               : 'Log each exercise at least 3 times and its trend will show up here.'}
           </div>
@@ -84,12 +103,32 @@ function Attention({ items, lifts, onOpen }) {
   );
 }
 
-function Lifts({ lifts, onOpen }) {
-  const [showAll, setShowAll] = useState(false);
-  const shown = showAll ? lifts : lifts.slice(0, LIFTS_SHOWN);
+function Lifts({ firstPage, onOpen }) {
+  const [lifts, setLifts] = useState(firstPage.data);
+  const [hasNext, setHasNext] = useState(firstPage.pagination.has_next);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [moreFailed, setMoreFailed] = useState(false);
+
+  const loadMore = async () => {
+    setLoadingMore(true);
+    setMoreFailed(false);
+    const { data, error } = await api.get(liftsUrl(lifts.length));
+    setLoadingMore(false);
+    if (error) {
+      setMoreFailed(true);
+      return;
+    }
+    setLifts((xs) => [...xs, ...data.data]);
+    setHasNext(data.pagination.has_next);
+  };
+
+  let moreLabel = 'Show more';
+  if (loadingMore) moreLabel = 'Loading…';
+  else if (moreFailed) moreLabel = 'Couldn’t load more. Try again';
+
   return (
     <div className="card pg-list">
-      {shown.map((lift) => (
+      {lifts.map((lift) => (
         <button
           key={lift.exercise_type.id}
           className="pg-row"
@@ -106,10 +145,10 @@ function Lifts({ lifts, onOpen }) {
           <span className={`pg-status is-${lift.status}`}>{LIFT_STATUS[lift.status]}</span>
         </button>
       ))}
-      {lifts.length > LIFTS_SHOWN && (
-        <button className="pg-more" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll}>
-          {showAll ? 'Show fewer' : `Show all ${lifts.length}`}
-          <Icon name={showAll ? 'chevronUp' : 'chevronDown'} size={16} />
+      {hasNext && (
+        <button className="pg-more" onClick={loadMore} disabled={loadingMore}>
+          {moreLabel}
+          {!loadingMore && <Icon name={moreFailed ? 'repeat' : 'chevronDown'} size={16} />}
         </button>
       )}
     </div>
@@ -143,56 +182,17 @@ function Wins({ wins, onOpen }) {
 
 function Progress() {
   const { openSheet } = useApp();
-  const [status, setStatus] = useState('loading'); // loading | error | ready
-  const [overview, setOverview] = useState(null);
-  const [error, setError] = useState(null);
-
-  const fetchOverview = useCallback(async () => {
-    setStatus('loading');
-    const { data, error: err } = await api.get('/dashboard/progress');
-    if (err) {
-      setError(err);
-      setStatus('error');
-      return;
-    }
-    setOverview(data);
-    setStatus('ready');
-  }, []);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchOverview();
-  }, [fetchOverview]);
+  const attention = useFetch('/dashboard/progress/attention');
+  const lifts = useFetch(liftsUrl(0));
+  const muscles = useFetch('/dashboard/progress/muscles');
+  const wins = useFetch('/dashboard/progress/wins');
 
   const openLift = (type) => openSheet({ kind: 'exerciseInfo', type });
+  const isEmpty =
+    attention.status === 'ready' && attention.data.days_since_last_workout == null;
 
   let body;
-  if (status === 'loading') {
-    body = (
-      <div className="col gap14" aria-busy="true" aria-label="Loading progress">
-        <div className="card skeleton" style={{ minHeight: 130 }} />
-        <div className="card skeleton" style={{ minHeight: 300 }} />
-        <div className="card skeleton" style={{ minHeight: 200 }} />
-      </div>
-    );
-  } else if (status === 'error') {
-    body = (
-      <div className="empty fade-in" style={{ marginTop: 40 }}>
-        <div className="empty-orb" style={{ width: 76, height: 76 }}>
-          <Icon name="alert" size={32} stroke={1.7} />
-        </div>
-        <div>
-          <div className="display-lg" style={{ marginBottom: 6 }}>Couldn’t load progress</div>
-          <div className="muted" style={{ fontSize: 14.5, lineHeight: 1.55, maxWidth: 280 }}>
-            {error?.message || 'Try again in a moment.'}
-          </div>
-        </div>
-        <Button size="lg" onClick={fetchOverview} style={{ marginTop: 4 }}>
-          <Icon name="repeat" size={18} /> Retry
-        </Button>
-      </div>
-    );
-  } else if (overview.days_since_last_workout == null) {
+  if (isEmpty) {
     body = (
       <div className="empty fade-in" style={{ marginTop: 40 }}>
         <div className="empty-orb">
@@ -207,23 +207,29 @@ function Progress() {
       </div>
     );
   } else {
-    const { attention, lifts, muscles, wins } = overview;
+    // Lifts and wins disappear once we know there are none.
+    const showLifts = lifts.status !== 'ready' || lifts.data.data.length > 0;
+    const showWins = wins.status !== 'ready' || wins.data.wins.length > 0;
     body = (
-      <div className="col pg-stack fade-in">
-        <Section title="Needs attention">
-          <Attention items={attention} lifts={lifts} onOpen={openLift} />
+      <div className="col pg-stack">
+        <Section title="Needs attention" query={attention} minHeight={130}>
+          <Attention
+            items={attention.data?.items}
+            hasTrends={attention.data?.has_trends}
+            onOpen={openLift}
+          />
         </Section>
-        {lifts.length > 0 && (
-          <Section title="Your lifts" hint="Last top set">
-            <Lifts lifts={lifts} onOpen={openLift} />
+        {showLifts && (
+          <Section title="Your lifts" hint="Last top set" query={lifts} minHeight={430}>
+            <Lifts firstPage={lifts.data} onOpen={openLift} />
           </Section>
         )}
-        <Section title="Muscle balance" hint="Last 7 days">
-          <MuscleBalance muscles={muscles} />
+        <Section title="Muscle balance" hint="Last 7 days" query={muscles} minHeight={250}>
+          <MuscleBalance muscles={muscles.data?.muscles} />
         </Section>
-        {wins.length > 0 && (
-          <Section title="Recent wins" hint="Last 30 days">
-            <Wins wins={wins} onOpen={openLift} />
+        {showWins && (
+          <Section title="Recent wins" hint="Last 30 days" query={wins} minHeight={300}>
+            <Wins wins={wins.data?.wins} onOpen={openLift} />
           </Section>
         )}
       </div>

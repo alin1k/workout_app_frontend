@@ -25,7 +25,7 @@ const STALLED_ADVICE = {
   unknown: 'Log RIR on your sets to see if you’re holding back or pushing too hard.',
 };
 
-// Title + advice for one item of the overview's `attention` list.
+// Title + advice for one item of the attention section.
 export function describeAttention(item) {
   if (item.kind === 'inactive') {
     return {
