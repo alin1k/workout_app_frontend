@@ -5,6 +5,7 @@ import App from './App.jsx';
 import './styles/tokens.css';
 import './styles/global.css';
 import './styles/wrapped.css';
+import './styles/progress.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

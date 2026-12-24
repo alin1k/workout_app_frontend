@@ -361,7 +361,7 @@ h1, h2, h3, .display { font-family: var(--font-display); margin: 0; letter-spaci
    ============================================================ */
 .tabbar {
   flex: 0 0 auto; z-index: 30;
-  display: grid; grid-template-columns: 1fr 1fr;
+  display: grid; grid-template-columns: repeat(3, 1fr);
   background: color-mix(in oklch, var(--bg) 92%, transparent);
   backdrop-filter: blur(14px);
   border-top: 1px solid color-mix(in oklch, var(--border) 80%, transparent);

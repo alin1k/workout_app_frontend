@@ -10,6 +10,7 @@ import Confirm from './components/Confirm.jsx';
 import Login from './screens/Login.jsx';
 import WorkoutsList from './screens/WorkoutsList.jsx';
 import WorkoutDetail from './screens/WorkoutDetail.jsx';
+import Progress from './screens/Progress.jsx';
 import Account from './screens/Account.jsx';
 import ResetPassword from './screens/ResetPassword.jsx';
 import AdminArea from './screens/AdminArea.jsx';
@@ -119,13 +120,14 @@ function GlobalOverlays() {
 
 function ProtectedShell() {
   const { pathname } = useLocation();
-  const showTabBar = pathname === '/' || pathname === '/account';
+  const showTabBar = ['/', '/progress', '/account'].includes(pathname);
 
   return (
     <AppProvider>
       <Routes>
         <Route path="/" element={<WorkoutsList />} />
         <Route path="/workouts/:id" element={<WorkoutDetail />} />
+        <Route path="/progress" element={<Progress />} />
         <Route path="/account" element={<Account />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/wrapped" element={<Wrapped />} />

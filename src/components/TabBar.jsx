@@ -3,13 +3,14 @@ import Icon from './Icon.jsx';
 
 const TABS = [
   { id: 'workouts', label: 'Workouts', icon: 'calendar', path: '/' },
+  { id: 'progress', label: 'Progress', icon: 'activity', path: '/progress' },
   { id: 'account', label: 'Account', icon: 'user', path: '/account' },
 ];
 
 function TabBar() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const active = pathname === '/account' ? 'account' : 'workouts';
+  const active = TABS.find((it) => it.path === pathname)?.id ?? 'workouts';
 
   return (
     <nav className="tabbar">

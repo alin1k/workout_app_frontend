@@ -1,0 +1,64 @@
+/* ============================================================
+   Progress screen
+   ============================================================ */
+.pg-stack { gap: 22px; }
+.pg-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 6px 8px; }
+.pg-section-head h2 { margin: 0; }
+.pg-section-hint { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+
+.pg-list { padding: 6px; display: flex; flex-direction: column; gap: 2px; }
+.pg-row {
+  appearance: none; border: none; background: none; width: 100%; text-align: left;
+  font-family: var(--font-body); color: var(--text);
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 10px; border-radius: 18px;
+}
+button.pg-row { cursor: pointer; transition: background .16s ease; }
+button.pg-row:hover { background: var(--surface-alt); }
+.pg-row .grow, .pg-clear .grow { flex: 1 1 0; min-width: 0; }
+.pg-clear { display: flex; align-items: center; gap: 12px; padding: 16px; }
+
+.pg-ico { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+.pg-ico.is-warm { background: var(--warm-soft); color: var(--warm-deep); }
+.pg-ico.is-good { background: var(--accent-soft); color: var(--primary-deep); }
+
+.pg-title { display: block; font-family: var(--font-display); font-size: 15.5px; font-weight: 700; line-height: 1.25; }
+.pg-ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg-text { display: block; font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--text-muted); margin-top: 2px; }
+.pg-good { color: var(--primary-deep); }
+.pg-win-val { display: block; font-size: 13.5px; font-weight: 800; margin-top: 2px; }
+.pg-when { flex: 0 0 auto; align-self: flex-start; font-size: 12px; font-weight: 700; color: var(--text-muted); white-space: nowrap; padding-top: 2px; }
+
+.pg-status { flex: 0 0 auto; width: 78px; text-align: center; font-size: 11.5px; font-weight: 800; padding: 5px 0; border-radius: 999px; }
+.pg-status.is-improving { background: var(--accent-soft); color: var(--primary-deep); }
+.pg-status.is-holding, .pg-status.is-new { background: var(--surface-alt); color: var(--text-muted); }
+.pg-status.is-stalled { background: var(--warm-soft); color: var(--warm-deep); }
+
+.pg-more {
+  appearance: none; border: none; background: none; cursor: pointer;
+  font-family: var(--font-body); font-size: 13px; font-weight: 700; color: var(--primary-deep);
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 11px; border-radius: 18px;
+}
+.pg-more:hover { background: var(--surface-alt); }
+
+.spark { flex: 0 0 auto; width: 64px; height: 26px; }
+.spark-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.spark-dot { fill: var(--primary); }
+
+/* muscle balance */
+.mb-card { padding: 16px; }
+.mb-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 11px; }
+.mb-row { display: flex; align-items: center; gap: 10px; }
+.mb-name { flex: 0 0 78px; font-size: 13.5px; font-weight: 700; text-transform: capitalize; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mb-track { position: relative; flex: 1 1 0; height: 12px; border-radius: 4px; background: var(--surface-alt); display: flex; }
+.mb-track > span:first-child { border-radius: 4px 0 0 4px; }
+.mb-hard { background: var(--primary); }
+.mb-easy { background: var(--accent); opacity: 0.6; }
+.mb-usual { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 2px; background: var(--text); }
+.mb-val { flex: 0 0 24px; text-align: right; font-family: var(--font-display); font-size: 15px; font-weight: 800; }
+.mb-val.is-low { color: var(--warm-deep); }
+.mb-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 14px; font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+.mb-legend > span { display: inline-flex; align-items: center; gap: 5px; }
+.mb-key { width: 10px; height: 10px; border-radius: 3px; }
+.mb-key-usual { width: 2px; height: 12px; border-radius: 2px; background: var(--text); }
