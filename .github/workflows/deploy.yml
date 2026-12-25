@@ -1,7 +1,7 @@
 name: Deploy frontend
 
 # Build the Vite/React SPA on every push to main and rsync the static
-# output to the VPS, where Caddy serves it from a bind-mounted directory.
+# output to the VPS, where Caddy serves it from /var/www/workout_app.
 on:
   push:
     branches: [main]
@@ -49,4 +49,4 @@ jobs:
         run: |
           rsync -az --delete \
             -e "ssh -i ~/.ssh/deploy_key -o UserKnownHostsFile=~/.ssh/known_hosts" \
-            dist/ "alin@${{ secrets.SSH_HOST }}:/home/alin/workout_app_frontend/"
+            dist/ "alin@${{ secrets.SSH_HOST }}:/var/www/workout_app/"
